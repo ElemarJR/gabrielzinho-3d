@@ -60,7 +60,7 @@ Depois acesse [localhost na porta 8000](http://127.0.0.1:8000/).
 
 ## O que falta
 
-Está nas [issues](https://github.com/ElemarJR/gabrielzinho-3d/issues).
+A página mostra a ficha e a [lista do que ainda não bate com ela](https://elemarjr.github.io/gabrielzinho-3d/#problemas). O detalhe está nas [issues](https://github.com/ElemarJR/gabrielzinho-3d/issues).
 
 [Recursos e licenças](licencas/README.md)
 

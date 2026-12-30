@@ -1562,3 +1562,63 @@ h2 {
     margin: 0 auto 26px;
   }
 }
+
+/* a ficha de referência e o que ainda não bate com ela */
+.ficha {
+  display: block;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fdf8f4;
+}
+.ficha:focus-visible {
+  outline: 3px solid #67f6ff;
+  outline-offset: 4px;
+}
+.falhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 0 44px;
+}
+.falhas li {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--edge);
+  padding: 24px 0 30px;
+}
+.falhas p {
+  margin: 10px 0 18px;
+}
+.falhas div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: auto;
+  font-size: 15px;
+}
+.falhas button,
+.falhas a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #91baff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.falhas a {
+  font-weight: 500;
+  color: var(--text);
+}
+.falhas button:hover,
+.falhas a:hover {
+  text-decoration: underline;
+}
+.nota {
+  margin-top: 8px;
+}

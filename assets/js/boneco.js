@@ -44,6 +44,10 @@ const VISTAS = {
   perfil: [90, 0.83, 14.2, 1],
   costas: [180, 0.83, 14.2, 3.7],
   rosto: [0, 1.42, 5.6, 3.7],
+  // de perto por outros lados: só os problemas conhecidos usam
+  rostoLado: [38, 1.42, 5.6, 3.7],
+  rostoPerfil: [90, 1.42, 5.6, 1],
+  rostoCostas: [180, 1.42, 5.6, 3.7],
 };
 const LUTA = new Set(["Guarda", "Avancar", "Recuar", "Correr", "Agachar", "Saltar", "SaltoLongo", "Rolar", "Defender", "Chute", "Rasteira", "Voadora", "Mergulho", "Atordoado", "Cair"]);
 // Velocidade do chão em cada movimento, em m/s, medida na gravação. Com três números: só entre os dois instantes.
@@ -333,7 +337,7 @@ function iniciar() {
 
   function vista(nome, ja) {
     const [az, y, d, el] = VISTAS[nome];
-    const estreito = Math.max(1, (nome === "rosto" ? 0.86 : nome === "golpe" ? 0.8 : 0.55) / cameraLab.aspect);
+    const estreito = Math.max(1, (/^rosto/.test(nome) ? 0.86 : nome === "golpe" ? 0.8 : 0.55) / cameraLab.aspect);
     const p = ponto(az, y, d * estreito, el);
     meta = { alvo: new THREE.Vector3(0, y, 0), p };
     if (ja) {
@@ -341,8 +345,13 @@ function iniciar() {
       cameraLab.position.copy(p);
       meta = null;
     }
-    todos("[data-v]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === nome));
+    const botao = nome.replace(/^rosto(?=.)/, "").toLowerCase();
+    todos("[data-v]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === botao));
   }
+  addEventListener("ver", (e) => {
+    cam.lab = true;
+    if (e.detail) vista(e.detail, true);
+  });
   function ponto(az, y, d, el) {
     d *= LENTE;
     az *= Math.PI / 180;
