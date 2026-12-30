@@ -17,18 +17,17 @@ await doc.transform(dedup({ propertyTypes: ['Accessor', 'Texture'] }), weld());
 // Menos triângulos onde não há expressão. O rosto fica inteiro.
 for (const malha of doc.getRoot().listMeshes())
   for (const p of malha.listPrimitives())
-    if (!p.listTargets().length) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: 0.5, error: 0.0006, lockBorder: false });
+    if (!p.listTargets().length) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: 0.6, error: 0.0005, lockBorder: false });
 
 // Texturas em WebP. Só a pele do rosto continua em 2048.
 const grupos = [
-  [/cabeca$/, 2048, 82],
-  [/casquete$/, 2048, 76],
+  [/cabeca$/, 2048, 84],
+  [/(casquete|mechas)$/, 2048, 80],
   [/cabeca_nrm/, 1024, 88],
   [/(casquete|mechas)_nrm/, 1024, 82],
-  [/(mechas|camiseta|calca|braco|tenis)$/, 1024, 84],
-  [/(camiseta)_nrm/, 1024, 88],
-  [/(calca|braco|tenis|sola)_nrm/, 512, 90],
-  [/_orm/, 512, 75],
+  [/(orelha|braco|tenis)$/, 1024, 86],
+  [/(camiseta|calca)$/, 1536, 84],
+  [/(camiseta|calca|tenis)_nrm/, 1024, 84],
   [/(olho|sola)$/, 1024, 88],
 ];
 for (const [pattern, lado, quality] of grupos)

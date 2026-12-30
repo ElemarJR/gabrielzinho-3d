@@ -9,7 +9,7 @@ def costura(o):
     if not me.uv_layers: return np.zeros(0,int)
     u=np.zeros(len(me.loops)*2); me.uv_layers.active.data.foreach_get('uv',u); u=u.reshape(-1,2); vi=np.zeros(len(me.loops),int); me.loops.foreach_get('vertex_index',vi); lo=np.full((len(me.vertices),2),9.); hi=-lo; np.minimum.at(lo,vi,u); np.maximum.at(hi,vi,u); return np.nonzero((hi-lo).max(1)>2e-4)[0]
 if TAG=='lo':
-    R_={'cabelo_curto':.34,'mechas':.42,'camiseta':.34,'calca':.36,'braco_E':.28,'braco_D':.28,'tenis_E':.35,'tenis_D':.35,'sola_E':.8,'sola_D':.8,'oculos_armacao':.4,'oculos_hastes':.4,'oculos_rebites':.6,'oculos_lentes':.3}; ob=rig.bind
+    R_={'cabelo_curto':.40,'calca':.36,'braco_E':.28,'braco_D':.28,'tenis_E':.35,'tenis_D':.35,'sola_E':.8,'sola_D':.8,'oculos_armacao':.4,'oculos_hastes':.4,'oculos_rebites':.6,'oculos_lentes':.3}; ob=rig.bind
     def bind(o,arm,K,M):
         ob(o,arm,K,M); r=R_.get(o.name)
         if not r: return

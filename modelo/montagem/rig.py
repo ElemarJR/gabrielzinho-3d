@@ -39,7 +39,7 @@ def keys(O,**k):
     for o in O.values():
         if o.type=='MESH' and o.data.shape_keys:
             for kb in o.data.shape_keys.key_blocks[1:]: kb.value=k.get(kb.name,0)
-TS=dict(lo=dict(cabeca=2048,casquete=2048,mechas=1024,olho=1024),hi={})
+TS=dict(lo=dict(cabeca=2048,casquete=2048,mechas=2048,olho=1024),hi={})
 def img(n,cs,nome):
     f=f'{AQUI}/tx/{n}.jpg'; i=bpy.data.images.load(f,check_existing=True); i.name=nome; i.colorspace_settings.name=cs; s=TS[TAG].get(n)
     if s and i.size[0]>s: i.scale(s,i.size[1]*s//i.size[0]); i.pack()
@@ -65,7 +65,7 @@ def fora(v,f):
     q=v[f]; n=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]); 
     if f.shape[1]==4: n=np.cross(q[:,2]-q[:,0],q[:,3]-q[:,1])
     return (n*(q.mean(1)-v.mean(0))).sum()>0
-def malha(nome,v,f,uv,m,cols=None):
+def malha(nome,v,f,uv,m,cols=None,nor=None):
     v=np.asarray(v,float); f=np.asarray(f); w=P(v)
     if not fora(w,f): f=f[:,::-1]; uv=uv[:,::-1] if uv is not None else None
     fl=[];U=[];sel=[]
@@ -76,7 +76,9 @@ def malha(nome,v,f,uv,m,cols=None):
         if uv is not None: U+=[uv[i,k] for k in d.values()]
     me=bpy.data.meshes.new(nome); me.from_pydata(w.tolist(),[],fl)
     if uv is not None: l=me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv',np.array(U,np.float32).ravel())
-    me.update(); o=bpy.data.objects.new(nome,me); bpy.context.scene.collection.objects.link(o); me.shade_smooth(); me.materials.append(m); return o
+    me.update(); o=bpy.data.objects.new(nome,me); bpy.context.scene.collection.objects.link(o); me.shade_smooth(); me.materials.append(m)
+    if nor is not None: q=np.asarray(nor,float)*[1,1,-1]; me.normals_split_custom_set_from_vertices((q/np.linalg.norm(q,axis=1)[:,None]).tolist())      # normais da escultura, antes de reduzir
+    return o
 def partes(v,f,uv):
     """mechas: cada uma vira para fora por conta própria"""
     m=int(f.max())+1; k=np.zeros(m,int); q=np.unique(f[:,0]//PASSO); F=f.copy(); U=uv.copy(); w=P(v)
@@ -98,14 +100,15 @@ def full():
     def D(o,v): d=L(o); return {str(k):q.astype(float)*(K_JAW if str(k)=='jawOpen' else 1) for k,q in zip(d['names'],d['d'])}
     h=L('head_fin'); v=h['v']; o=O['cabeca']=malha('cabeca',v,h['f'],h['uv'],tex('cabeca','pele_cabeca',.78,nrm=True,forca=.8)); bind(o,arm,*W_cabeca(v)); addkeys(o,D('head_keys',v))
     d=L('casquete'); o=O['cabelo_curto']=malha('cabelo_curto',d['v'],d['f'],d['uv'],tex('casquete','cabelo_curto',.85,nrm=True)); solido(o,arm,'Head')
-    d=L('mechas'); f,u=partes(d['v'],d['f'],d['uv']); 
-    o=O['mechas']=malha('mechas',d['v'],f,u,tex('mechas','cabelo_mechas',.62,.12,nrm=True)) ; solido(o,arm,'Head')
-    d=L('oculos'); pr=cor('oculos_preto',(.0065,.006,.006),.22,spec=.5)
+    d=L('mechas'); o=O['mechas']=malha('mechas',d['v'],d['f'],d['uv'],tex('mechas','cabelo_mechas',.6,.15,nrm=True),nor=d['n']); solido(o,arm,'Head')
+    d=L('orelha')
+    for s,k in((1,'E'),(-1,'D')): o=O['orelha_'+k]=malha('orelha_'+k,d['v']*[s,1,1],d['f'],d['uv'],tex('orelha','pele_orelha',.78),nor=d['n']*[s,1,1]); solido(o,arm,'Head')
+    d=L('oculos'); pr=cor('oculos_preto',(.0055,.005,.005),.3,spec=.5)
     for n,k,m in(('oculos_armacao','armacao',pr),('oculos_hastes','hastes',pr),('oculos_rebites','rebites',cor('metal',(.80,.79,.77),.25,1)),('oculos_lentes','lentes',cor('oculos_lente',(1,1,1),.05,alpha=.045,spec=.2))): o=O[n]=malha(n,d[k+'_v'],d[k+'_f'],None,m); solido(o,arm,'Head')
-    for n,m,kw in(('camiseta','camiseta',dict(spec=.05)),('calca','jeans',dict(spec=.05))): v,f,u,gn,w=g(n); o=O[n]=malha(n,v,f,u,tex(n,m,nrm=True,orm=True,**kw)); bind(o,arm,gn,w)
+    for n,m,kw in(('camiseta','camiseta',dict(spec=.05)),('calca','jeans',dict(spec=.05))): v,f,u,gn,w=g(n); o=O[n]=malha(n,v,f,u,tex(n,m,rough=.85,nrm=True,**kw),nor=C[n+'_n'] if n+'_n' in C else None); bind(o,arm,gn,w)
     for n,m,sp in(('braco','pele_bracos',.0),('tenis','tenis_couro',.12),('sola','tenis_sola',.2)):
         v,f,u,gn,w=g(n)
-        for s,k in((1,'E'),(-1,'D')): o=O[f'{n}_{k}']=malha(f'{n}_{k}',v*[s,1,1],f,u,tex(n,m,spec=sp,nrm=True,orm=True)); bind(o,arm,[q if s>0 else q.replace('Left','#').replace('Right','Left').replace('#','Right') for q in gn],w)
+        for s,k in((1,'E'),(-1,'D')): o=O[f'{n}_{k}']=malha(f'{n}_{k}',v*[s,1,1],f,u,tex(n,m,rough=.75 if n=='braco' else .5,spec=sp,nrm=n=='tenis')); bind(o,arm,[q if s>0 else q.replace('Left','#').replace('Right','Left').replace('#','Right') for q in gn],w)
     for s,k,b in((1,'E','Left'),(-1,'D','Right')): o=O['olho_'+k]=malha('olho_'+k,*olho(s),tex('olho','olho',.32,.12)); solido(o,arm,b+'Eye')
     for n,k,m in(('dentes','tooth_ict',tex('dentes','dentes',.35,.25)),('gengiva','gum_ict',tex('lingua','lingua',.5,.2))):      # a cor escurece para o fundo da boca
         d=L(k); y=np.clip((d['v'][:,1]-632)/62,.02,.98); o=O[n]=malha(n,d['v'],d['f'],np.stack([y,0*y+.5],1)[d['f']],m); solido(o,arm,'Head'); addkeys(o,D(k,d['v']))

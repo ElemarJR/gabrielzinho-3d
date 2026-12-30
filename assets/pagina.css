@@ -854,10 +854,10 @@ footer {
   aspect-ratio: 1;
   left: var(--x);
   transform: translateX(-50%);
-  background: url(img/capa.webp?v=3) center/100% 100% no-repeat;
+  background: url(img/capa.webp?v=2307) center/100% 100% no-repeat;
 }
 .capa.raiox {
-  background-image: url(img/capa-raiox.webp?v=3);
+  background-image: url(img/capa-raiox.webp?v=2307);
   clip-path: inset(0 0 calc(100% - var(--corte)) 0);
 }
 .capa.cor {
@@ -1306,10 +1306,10 @@ blockquote {
     --pe: 93%;
   }
   .capa.cor {
-    background-image: url(img/capa-alta.webp?v=3);
+    background-image: url(img/capa-alta.webp?v=2307);
   }
   .capa.raiox {
-    background-image: url(img/capa-alta-raiox.webp?v=3);
+    background-image: url(img/capa-alta-raiox.webp?v=2307);
   }
   .aguarde {
     left: 50%;
@@ -1408,10 +1408,10 @@ blockquote {
     --pe: 87%;
   }
   .capa.cor {
-    background-image: url(img/capa.webp?v=3);
+    background-image: url(img/capa.webp?v=2307);
   }
   .capa.raiox {
-    background-image: url(img/capa-raiox.webp?v=3);
+    background-image: url(img/capa-raiox.webp?v=2307);
   }
   .aguarde {
     left: auto;

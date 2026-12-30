@@ -35,6 +35,8 @@ const PLANOS = {
     [36, 1.12, 18.5, 7, 0],
   ],
 };
+// Lente longa: quase sem perspectiva, como a ficha foi desenhada. As distâncias acima valem para 9 graus.
+const LENTE = 2.4, ABERTURA = (2 * Math.atan(Math.tan((4.5 * Math.PI) / 180) / LENTE) * 180) / Math.PI;
 const VISTAS = {
   frente: [0, 0.83, 14.2, 3.7],
   lado: [38, 0.83, 14.2, 3.7],
@@ -53,9 +55,9 @@ const DESFILE = [["Andar", 3.4], ["Correr", 3.4], ["Chute", 2.4], ["SaltoLongo",
 const EXPRESSOES = {
   sorriso: { mouthSmileLeft: 1, mouthSmileRight: 1 },
   boca: { jawOpen: 1 },
-  surpresa: { browInnerUp: 1, browOuterUpLeft: 1, browOuterUpRight: 1, eyeWideLeft: 1, eyeWideRight: 1, jawOpen: 0.55, mouthFunnel: 0.6, mouthPucker: 0.35 },
+  surpresa: { browInnerUp: 1, browOuterUpLeft: 1, browOuterUpRight: 1, eyeWideLeft: 1, eyeWideRight: 1, jawOpen: 0.6, mouthFunnel: 0.75 },
   bravo: { browDownLeft: 1, browDownRight: 1, eyeSquintLeft: 0.9, eyeSquintRight: 0.9, noseSneerLeft: 1, noseSneerRight: 1, mouthClose: 0.6, jawOpen: 0.6, mouthFrownLeft: 0.8, mouthFrownRight: 0.8, mouthUpperUpLeft: 0.5, mouthUpperUpRight: 0.5 },
-  o: { mouthPucker: 0.85, mouthFunnel: 0.35, jawOpen: 0.25 },
+  o: { mouthFunnel: 1, jawOpen: 0.35, browInnerUp: 0.4 },
   piscar: { eyeBlinkLeft: 1, eyeBlinkRight: 1 },
 };
 
@@ -77,22 +79,22 @@ function iniciar() {
 
   const cena = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(desenho);
-  cena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  cena.environmentIntensity = 0.25;
-  const luz = new THREE.DirectionalLight(0xfffaf5, 0.62);
-  luz.position.set(-1.4, 3.7, 4.2);
+  const reflexo = pm.fromScene(new RoomEnvironment(), 0.04).texture; // só para óculos, olhos, dentes e metal
+  // A pintura já desconta esta luz: de frente, de lado e de costas a cor é a da ficha.
+  // Por isso a luz acompanha a câmera, como no desenho.
+  const luzes = new THREE.Group();
+  const luz = new THREE.DirectionalLight(0xffffff, 0.33 * Math.PI);
+  luz.position.set(-1.65, 4.21, 4.4);
   luz.castShadow = true;
   luz.shadow.mapSize.set(2048, 2048);
-  luz.shadow.radius = 9;
+  luz.shadow.radius = 10;
+  luz.shadow.intensity = 0.45;
   luz.shadow.normalBias = 0.035;
   luz.shadow.bias = -0.0004;
   Object.assign(luz.shadow.camera, { left: -1.3, right: 1.3, top: 2, bottom: -0.4, near: 1, far: 9 });
   luz.target.position.set(0, 0.8, 0);
-  const frente = new THREE.DirectionalLight(0xe8eeff, 0.12);
-  frente.position.set(3, 1.6, 2.2);
-  const tras = new THREE.DirectionalLight(0xffffff, 0.1);
-  tras.position.set(1.2, 3, -3.4);
-  cena.add(luz, luz.target, frente, tras, new THREE.AmbientLight(0xffffff, 1.35));
+  luzes.add(luz, luz.target);
+  cena.add(luzes, new THREE.AmbientLight(0xffffff, 0.74 * Math.PI));
 
   // Raio X: a pele existe abaixo do corte, o fantasma acima dele.
   // O recorte é feito nos próprios efeitos: os planos de corte do three.js obrigam a compilar tudo duas vezes.
@@ -161,10 +163,10 @@ function iniciar() {
   const redonda = sombraRedonda();
   cena.add(chao, sombra(), redonda);
 
-  const camera = new THREE.PerspectiveCamera(9, 1, 0.5, 60),
-    cameraLab = new THREE.PerspectiveCamera(9, 1, 0.5, 60),
+  const camera = new THREE.PerspectiveCamera(ABERTURA, 1, 4, 140),
+    cameraLab = new THREE.PerspectiveCamera(ABERTURA, 1, 4, 140),
     orbita = new OrbitControls(cameraLab, tela);
-  Object.assign(orbita, { enableDamping: true, enablePan: false, enableZoom: false, minDistance: 3, maxDistance: 22, maxPolarAngle: 1.6, enabled: false });
+  Object.assign(orbita, { enableDamping: true, enablePan: false, enableZoom: false, minDistance: 3 * LENTE, maxDistance: 22 * LENTE, maxPolarAngle: 1.6, enabled: false });
   tela.style.touchAction = "pan-y";
 
   let mixer, atual, lugar, corpo, quadril, cabeca, pescoco, olhos = [], ossos;
@@ -215,12 +217,11 @@ function iniciar() {
   // A versão leve guarda as posições compactadas. Esta matriz devolve a medida original, em metros.
   function preparar(m, repouso) {
     const lente = m.name === "oculos_lente";
-    if (m.name === "metal") m.envMapIntensity = 3.5;
+    if (/oculos|metal|olho|dente|lingua|couro/.test(m.name)) Object.assign(m, { envMap: reflexo, envMapIntensity: m.name === "metal" ? 0.8 : m.name === "oculos_preto" ? 0.38 : /olho|couro/.test(m.name) ? 0.1 : 0.3 });
     if (lente) Object.assign(m, { depthWrite: false, opacity: 0.07, roughness: 0.02, forceSinglePass: true });
     if (m.map) m.map.anisotropy = 8;
     if (m.normalMap) m.normalMap.anisotropy = 8;
     materiais.push(m);
-    if (m.name === "oculos_preto") m.envMapIntensity = 2.4;
     const forca = lente ? 0 : /pele/.test(m.name) ? 0.24 : /cabelo/.test(m.name) ? 0.2 : /oculos|metal/.test(m.name) ? 0.1 : /olho|dente|lingua|palpebra|botao/.test(m.name) ? 0 : /tenis/.test(m.name) ? 0.12 : 0.42;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, comum, { uRepouso: { value: repouso }, uForca: { value: forca } });
@@ -343,6 +344,7 @@ function iniciar() {
     todos("[data-v]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === nome));
   }
   function ponto(az, y, d, el) {
+    d *= LENTE;
     az *= Math.PI / 180;
     el *= Math.PI / 180;
     return new THREE.Vector3(Math.sin(az) * Math.cos(el) * d, y + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
@@ -441,7 +443,7 @@ function iniciar() {
       if (meta) {
         orbita.target.lerp(meta.alvo, k(7));
         cameraLab.position.lerp(meta.p, k(7));
-        if (cameraLab.position.distanceTo(meta.p) < 0.004) meta = null;
+        if (cameraLab.position.distanceTo(meta.p) < 0.01) meta = null;
       }
       orbita.update();
     }
@@ -504,7 +506,9 @@ function iniciar() {
     if (corte > 2.04) corte = 9; // sem raio X, nada é cortado, nem no alto do salto
     comum.uCorte.value = corte;
     comum.uFaixa.value = smoothstep(corte, -0.05, 0.1) * (1 - smoothstep(corte, 1.92, 2.04));
-    desenho.render(cena, noLab ? cameraLab : camera);
+    const olho = noLab ? cameraLab : camera;
+    luzes.rotation.y = Math.atan2(olho.position.x, olho.position.z);
+    desenho.render(cena, olho);
   }
 
   const relogio = new THREE.Clock();
@@ -563,7 +567,7 @@ function iniciar() {
     }
     if (d.z) {
       const v = cameraLab.position.clone().sub(orbita.target);
-      v.setLength(clamp(v.length() * (d.z < 0 ? 0.76 : 1.32), 3.4, 22));
+      v.setLength(clamp(v.length() * (d.z < 0 ? 0.76 : 1.32), 3.4 * LENTE, 22 * LENTE));
       meta = { alvo: orbita.target.clone(), p: v.add(orbita.target) };
     }
     if (d.a) {
@@ -579,7 +583,7 @@ function iniciar() {
         if (alto || /Cair|Vencer/.test(d.a)) {
           // abre o quadro, no mesmo ângulo, para caber o salto
           const v = meta ? meta.p.clone().sub(meta.alvo) : cameraLab.position.clone().sub(orbita.target), a = new THREE.Vector3(0, alto ? 1.3 : 1.06, 0);
-          v.setLength(clamp((alto ? 22 : 18.5) * Math.max(1, 0.55 / cameraLab.aspect), v.length(), 22));
+          v.setLength(clamp((alto ? 22 : 18.5) * LENTE * Math.max(1, 0.55 / cameraLab.aspect), v.length(), 22 * LENTE));
           meta = { alvo: a, p: v.add(a) };
         }
       }
@@ -671,7 +675,7 @@ function iniciar() {
         if (liga) ossos.atualizar();
         comum.uCorte.value = liga ? -1 : 3;
       };
-      window.boneco = { raiox, corpo, get raioPronto() { return raioPronto; }, THREE, cena, camera, cameraLab, desenho, mixer, acoes, quadro, tocar, vista, orbita, cam, estado, comum, chao, acenar };
+      window.boneco = { luzes, LENTE, ABERTURA, raiox, corpo, get raioPronto() { return raioPronto; }, THREE, cena, camera, cameraLab, desenho, mixer, acoes, quadro, tocar, vista, orbita, cam, estado, comum, chao, acenar };
     })
     .catch((e) => {
       console.error(e);

@@ -14,9 +14,9 @@ Ele chega em breve ao [eximia FIGHT](https://elemarjr.github.io/eximia-fight/), 
 
 | Arquivo | Para que serve | Tamanho |
 | --- | --- | --- |
-| [`gabrielzinho_leve.glb`](modelo/gabrielzinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 2,7 MB |
-| [`gabrielzinho_jogo.glb`](modelo/gabrielzinho_jogo.glb) | Jogos e outros programas. 148 mil triângulos, sem compactação | 18 MB |
-| [`gabrielzinho_alta.glb`](modelo/gabrielzinho_alta.glb) | Vídeo e imagem. 329 mil triângulos | 24 MB |
+| [`gabrielzinho_leve.glb`](modelo/gabrielzinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,3 MB |
+| [`gabrielzinho_jogo.glb`](modelo/gabrielzinho_jogo.glb) | Jogos e outros programas. 170 mil triângulos, sem compactação | 18 MB |
+| [`gabrielzinho_alta.glb`](modelo/gabrielzinho_alta.glb) | Vídeo e imagem. 280 mil triângulos | 22 MB |
 | [`gabrielzinho.blend`](modelo/gabrielzinho.blend) | Abrir e editar no Blender | 17 MB |
 
 - **Esqueleto:** 54 ossos, com os nomes usados pelo Mixamo. Inclui todos os dedos e os olhos.
@@ -28,7 +28,7 @@ Ainda não foi testado com animações do Mixamo nem com captura de rosto pelo i
 
 ## Por dentro
 
-A cabeça parte do [ICT-FaceKit](https://github.com/USC-ICT/ICT-FaceKit), uma base anatômica aberta, ajustada às medidas da ficha. O corpo é o do [Elemarzinho](https://github.com/ElemarJR/elemarzinho-3d), levado às proporções dele. Cabelo e óculos foram modelados para este projeto. As cores da ficha são projetadas na cabeça.
+A cabeça parte do [ICT-FaceKit](https://github.com/USC-ICT/ICT-FaceKit), uma base anatômica aberta, ajustada às medidas da ficha. Braços, calça, tênis e movimentos vêm do [Elemarzinho](https://github.com/ElemarJR/elemarzinho-3d), levados às proporções dele. Cabelo, orelhas, óculos e camiseta foram esculpidos para este projeto. As cores da ficha são projetadas em todas as peças.
 
 | Pasta | O que tem |
 | --- | --- |
