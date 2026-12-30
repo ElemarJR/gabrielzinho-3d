@@ -14,10 +14,10 @@ Ele chega em breve ao [eximia FIGHT](https://elemarjr.github.io/eximia-fight/), 
 
 | Arquivo | Para que serve | Tamanho |
 | --- | --- | --- |
-| [`gabrielzinho_leve.glb`](modelo/gabrielzinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,3 MB |
-| [`gabrielzinho_jogo.glb`](modelo/gabrielzinho_jogo.glb) | Jogos e outros programas. 170 mil triângulos, sem compactação | 18 MB |
-| [`gabrielzinho_alta.glb`](modelo/gabrielzinho_alta.glb) | Vídeo e imagem. 280 mil triângulos | 22 MB |
-| [`gabrielzinho.blend`](modelo/gabrielzinho.blend) | Abrir e editar no Blender | 17 MB |
+| [`gabrielzinho_leve.glb`](modelo/gabrielzinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,0 MB |
+| [`gabrielzinho_jogo.glb`](modelo/gabrielzinho_jogo.glb) | Jogos e outros programas. 154 mil triângulos, sem compactação | 16 MB |
+| [`gabrielzinho_alta.glb`](modelo/gabrielzinho_alta.glb) | Vídeo e imagem. 280 mil triângulos | 21 MB |
+| [`gabrielzinho.blend`](modelo/gabrielzinho.blend) | Abrir e editar no Blender | 16 MB |
 
 - **Esqueleto:** 54 ossos, com os nomes usados pelo Mixamo. Inclui todos os dedos e os olhos.
 - **Animações do dia a dia:** `Parado`, `Acenar`, `Andar` e `Falar`.

@@ -89,7 +89,7 @@ def partes(v,f,uv):
 PASSO=15*26
 def W_cabeca(v): x,y,r=v.T; h=1-ss(380,412,r); h=np.maximum(h,ss(735,712,y)*ss(400,392,r)); lo=ss(406,430,r)*(1-h); return ['Head','Spine2','Neck'],np.c_[h,lo,1-h-lo]
 def olho(s,na=48,nt=28):
-    c=np.array([39.3*s,690.,257.]); R=24.5; ex,er=37.2*s,257.4; d=np.array([ex-c[0],0,er-c[2]]); d[1]=-np.sqrt(R*R-d[0]**2-d[2]**2); n=d/R; b=np.array([0,0,1.])-n*n[2]; b/=np.linalg.norm(b); a=np.cross(b,n); a=a if a[0]>0 else -a; V=[];U=[]
+    c=np.array([39.3*s,690.,257.]); R=24.5; ex,er=35.4*s,257.9; d=np.array([ex-c[0],0,er-c[2]]); d[1]=-np.sqrt(R*R-d[0]**2-d[2]**2); n=d/R; b=np.array([0,0,1.])-n*n[2]; b/=np.linalg.norm(b); a=np.cross(b,n); a=a if a[0]>0 else -a; V=[];U=[]
     for i in range(nt+1):
         t=np.pi*i/nt; r=min(2*t/np.pi,1)
         for k in range(na): p=2*np.pi*k/na; V.append(c+R*(np.cos(t)*n+np.sin(t)*(np.cos(p)*a+np.sin(p)*b))); U.append((.25+.5*(s>0)+.2495*r*np.cos(p),.5-.499*r*np.sin(p)))
@@ -99,8 +99,7 @@ def full():
     _m.clear(); O={}; arm=armature(); C=L('corpo'); g=lambda n:(C[n+'_v'],C[n+'_f'],C[n+'_uv'],[str(k) for k in C[n+'_g']],C[n+'_w'])
     def D(o,v): d=L(o); return {str(k):q.astype(float)*(K_JAW if str(k)=='jawOpen' else 1) for k,q in zip(d['names'],d['d'])}
     h=L('head_fin'); v=h['v']; o=O['cabeca']=malha('cabeca',v,h['f'],h['uv'],tex('cabeca','pele_cabeca',.78,nrm=True,forca=.8)); bind(o,arm,*W_cabeca(v)); addkeys(o,D('head_keys',v))
-    d=L('casquete'); o=O['cabelo_curto']=malha('cabelo_curto',d['v'],d['f'],d['uv'],tex('casquete','cabelo_curto',.85,nrm=True)); solido(o,arm,'Head')
-    d=L('mechas'); o=O['mechas']=malha('mechas',d['v'],d['f'],d['uv'],tex('mechas','cabelo_mechas',.6,.15,nrm=True),nor=d['n']); solido(o,arm,'Head')
+    d=L('casquete'); o=O['cabelo_curto']=malha('cabelo_curto',d['v'],d['f'],d['uv'],tex('casquete','cabelo_curto',.7,.06,nrm=True),nor=d['n']); solido(o,arm,'Head'); o.data.materials[0].use_backface_culling=True      # cabelo culling: não aparece por dentro da boca
     d=L('orelha')
     for s,k in((1,'E'),(-1,'D')): o=O['orelha_'+k]=malha('orelha_'+k,d['v']*[s,1,1],d['f'],d['uv'],tex('orelha','pele_orelha',.78),nor=d['n']*[s,1,1]); solido(o,arm,'Head')
     d=L('oculos'); pr=cor('oculos_preto',(.0055,.005,.005),.3,spec=.5)
@@ -109,7 +108,11 @@ def full():
     for n,m,sp in(('braco','pele_bracos',.0),('tenis','tenis_couro',.12),('sola','tenis_sola',.2)):
         v,f,u,gn,w=g(n)
         for s,k in((1,'E'),(-1,'D')): o=O[f'{n}_{k}']=malha(f'{n}_{k}',v*[s,1,1],f,u,tex(n,m,rough=.75 if n=='braco' else .5,spec=sp,nrm=n=='tenis')); bind(o,arm,[q if s>0 else q.replace('Left','#').replace('Right','Left').replace('#','Right') for q in gn],w)
+    for n,m in(('cadarco',cor('tenis_cadarco',(.036,.034,.034),.8,spec=.12)),('ilhos',_m['metal'])):      # cadarços e ilhoses em volume
+        v,f,gn,w=C[n+'_v'],C[n+'_f'],[str(k) for k in C[n+'_g']],C[n+'_w']
+        for s,k in((1,'E'),(-1,'D')): o=O[f'{n}_{k}']=malha(f'{n}_{k}',v*[s,1,1],f,None,m); bind(o,arm,[q if s>0 else q.replace('Left','#').replace('Right','Left').replace('#','Right') for q in gn],w)
     for s,k,b in((1,'E','Left'),(-1,'D','Right')): o=O['olho_'+k]=malha('olho_'+k,*olho(s),tex('olho','olho',.32,.12)); solido(o,arm,b+'Eye')
+    d=L('cilios'); o=O['cilios']=malha('cilios',d['v'],d['f'],None,cor('cilios',(.012,.008,.007),.7,spec=.1)); solido(o,arm,'Head'); addkeys(o,D('cilios',d['v']))
     for n,k,m in(('dentes','tooth_ict',tex('dentes','dentes',.35,.25)),('gengiva','gum_ict',tex('lingua','lingua',.5,.2))):      # a cor escurece para o fundo da boca
         d=L(k); y=np.clip((d['v'][:,1]-632)/62,.02,.98); o=O[n]=malha(n,d['v'],d['f'],np.stack([y,0*y+.5],1)[d['f']],m); solido(o,arm,'Head'); addkeys(o,D(k,d['v']))
     return O,arm

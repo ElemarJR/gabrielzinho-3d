@@ -56,7 +56,7 @@ const EXPRESSOES = {
   sorriso: { mouthSmileLeft: 1, mouthSmileRight: 1 },
   boca: { jawOpen: 1 },
   surpresa: { browInnerUp: 1, browOuterUpLeft: 1, browOuterUpRight: 1, eyeWideLeft: 1, eyeWideRight: 1, jawOpen: 0.6, mouthFunnel: 0.75 },
-  bravo: { browDownLeft: 1, browDownRight: 1, eyeSquintLeft: 0.9, eyeSquintRight: 0.9, noseSneerLeft: 1, noseSneerRight: 1, mouthClose: 0.6, jawOpen: 0.6, mouthFrownLeft: 0.8, mouthFrownRight: 0.8, mouthUpperUpLeft: 0.5, mouthUpperUpRight: 0.5 },
+  bravo: { browDownLeft: 1, browDownRight: 1, eyeSquintLeft: 0.7, eyeSquintRight: 0.7, noseSneerLeft: 0.6, noseSneerRight: 0.6, mouthFrownLeft: 1, mouthFrownRight: 1, jawOpen: 0.5, mouthFunnel: 0.3 },
   o: { mouthFunnel: 1, jawOpen: 0.35, browInnerUp: 0.4 },
   piscar: { eyeBlinkLeft: 1, eyeBlinkRight: 1 },
 };
